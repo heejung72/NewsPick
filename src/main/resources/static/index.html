@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>newsPick</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f5f6fa;
+      color: #2d3436;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #fff;
+      border-bottom: 1px solid #e0e0e0;
+      padding: 18px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .header-left { display: flex; align-items: center; gap: 10px; }
+    header h1 { font-size: 1.3rem; font-weight: 700; }
+
+    .user-info { display: flex; align-items: center; gap: 12px; font-size: 0.9rem; color: #636e72; }
+    .btn-logout { background: none; border: 1px solid #dfe6e9; color: #636e72; padding: 6px 14px; border-radius: 6px; font-size: 0.85rem; cursor: pointer; }
+    .btn-logout:hover { background: #f5f6fa; }
+
+    main { max-width: 640px; margin: 40px auto; padding: 0 16px; display: flex; flex-direction: column; gap: 24px; }
+
+    /* 로그인 화면 */
+    .login-card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 48px 32px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      text-align: center;
+    }
+    .login-card .icon { font-size: 3rem; margin-bottom: 16px; }
+    .login-card h2 { font-size: 1.4rem; font-weight: 700; margin-bottom: 8px; }
+    .login-card p { font-size: 0.9rem; color: #636e72; margin-bottom: 28px; line-height: 1.6; }
+    .btn-kakao {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #FEE500;
+      color: #3C1E1E;
+      border: none;
+      border-radius: 10px;
+      padding: 14px 28px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-kakao:hover { opacity: 0.9; }
+
+    /* 메인 화면 */
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+    .card h2 { font-size: 0.85rem; font-weight: 600; color: #636e72; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 16px; }
+
+    .add-form { display: flex; gap: 8px; }
+    .add-form input {
+      flex: 1; padding: 10px 14px; border: 1.5px solid #dfe6e9;
+      border-radius: 8px; font-size: 0.95rem; outline: none; transition: border-color 0.2s;
+    }
+    .add-form input:focus { border-color: #0984e3; }
+
+    button { padding: 10px 18px; border: none; border-radius: 8px; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: opacity 0.15s; }
+    button:hover { opacity: 0.85; }
+    .btn-primary { background: #0984e3; color: #fff; }
+    .btn-danger  { background: #ff7675; color: #fff; padding: 6px 12px; font-size: 0.8rem; }
+    .btn-send    { background: #00b894; color: #fff; width: 100%; padding: 12px; font-size: 1rem; }
+
+    .keyword-list { display: flex; flex-direction: column; gap: 10px; }
+    .keyword-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 14px; background: #f5f6fa; border-radius: 8px;
+    }
+    .keyword-item .name { font-size: 0.95rem; font-weight: 500; }
+    .keyword-item .date { font-size: 0.78rem; color: #b2bec3; margin-top: 2px; }
+
+    .empty { text-align: center; color: #b2bec3; font-size: 0.9rem; padding: 24px 0; }
+
+    .toast {
+      position: fixed; bottom: 28px; left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #2d3436; color: #fff; padding: 10px 22px;
+      border-radius: 20px; font-size: 0.88rem; opacity: 0;
+      transition: opacity 0.3s, transform 0.3s; pointer-events: none; white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    #loginSection, #appSection { display: none; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <span>📰</span>
+    <h1>newsPick</h1>
+  </div>
+  <div class="user-info" id="userInfo" style="display:none">
+    <span id="nickname"></span>
+    <button class="btn-logout" onclick="logout()">로그아웃</button>
+  </div>
+</header>
+
+<main>
+
+  <!-- 로그인 화면 -->
+  <div id="loginSection">
+    <div class="login-card">
+      <div class="icon">📰</div>
+      <h2>newsPick</h2>
+      <p>관심 키워드를 등록하면<br>매일 아침 8시에 뉴스를 카카오톡으로 보내드립니다.</p>
+      <a class="btn-kakao" href="/oauth2/authorization/kakao">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <path d="M10 2C5.582 2 2 4.895 2 8.45c0 2.268 1.504 4.254 3.77 5.378l-.96 3.576 4.16-2.74c.33.046.668.07 1.03.07 4.418 0 8-2.895 8-6.45C18 4.895 14.418 2 10 2z" fill="#3C1E1E"/>
+        </svg>
+        카카오톡으로 시작하기
+      </a>
+    </div>
+  </div>
+
+  <!-- 앱 화면 -->
+  <div id="appSection">
+
+    <div class="card">
+      <h2>키워드 등록</h2>
+      <div class="add-form">
+        <input id="keywordInput" type="text" placeholder="예: 기아타이거즈, springboot" />
+        <button class="btn-primary" onclick="addKeyword()">추가</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>구독 중인 키워드</h2>
+      <div class="keyword-list" id="keywordList">
+        <div class="empty">키워드를 추가해보세요</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>수동 발송</h2>
+      <p style="font-size:0.88rem; color:#636e72; margin-bottom:14px;">스케줄러를 즉시 실행해 카카오톡으로 뉴스를 발송합니다.</p>
+      <button class="btn-send" onclick="runNow()">지금 뉴스 받기 📨</button>
+    </div>
+
+  </div>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  async function init() {
+    try {
+      const res = await fetch('/api/me');
+      if (res.ok) {
+        const data = await res.json();
+        document.getElementById('nickname').textContent = data.nickname + '님';
+        document.getElementById('userInfo').style.display = 'flex';
+        document.getElementById('appSection').style.display = 'block';
+        loadKeywords();
+      } else {
+        document.getElementById('loginSection').style.display = 'block';
+      }
+    } catch {
+      document.getElementById('loginSection').style.display = 'block';
+    }
+  }
+
+  function logout() {
+    window.location.href = '/logout';
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  async function loadKeywords() {
+    const res = await fetch('/api/keywords');
+    const list = await res.json();
+    const el = document.getElementById('keywordList');
+
+    if (!list.length) {
+      el.innerHTML = '<div class="empty">키워드를 추가해보세요</div>';
+      return;
+    }
+
+    el.innerHTML = list.map(k => `
+      <div class="keyword-item">
+        <div>
+          <div class="name">${escHtml(k.keyword)}</div>
+          <div class="date">${formatDate(k.createdAt)}</div>
+        </div>
+        <button class="btn-danger" onclick="deleteKeyword(${k.id})">삭제</button>
+      </div>
+    `).join('');
+  }
+
+  async function addKeyword() {
+    const input = document.getElementById('keywordInput');
+    const keyword = input.value.trim();
+    if (!keyword) return;
+
+    const res = await fetch(`/api/keywords?keyword=${encodeURIComponent(keyword)}`, { method: 'POST' });
+    if (res.ok) {
+      input.value = '';
+      loadKeywords();
+      showToast(`"${keyword}" 키워드가 추가됐습니다`);
+    } else {
+      showToast('이미 등록된 키워드입니다');
+    }
+  }
+
+  async function deleteKeyword(id) {
+    await fetch(`/api/keywords/${id}`, { method: 'DELETE' });
+    loadKeywords();
+    showToast('키워드가 삭제됐습니다');
+  }
+
+  async function runNow() {
+    const btn = document.querySelector('.btn-send');
+    btn.disabled = true;
+    btn.textContent = '발송 중...';
+    try {
+      const res = await fetch('/api/scheduler/run', { method: 'POST' });
+      const text = await res.text();
+      showToast(text);
+    } catch {
+      showToast('발송 중 오류가 발생했습니다');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '지금 뉴스 받기 📨';
+    }
+  }
+
+  function escHtml(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function formatDate(dateArr) {
+    if (!dateArr) return '';
+    const [y, mo, d, h, mi] = dateArr;
+    return `${y}.${String(mo).padStart(2,'0')}.${String(d).padStart(2,'0')} ${String(h).padStart(2,'0')}:${String(mi).padStart(2,'0')}`;
+  }
+
+  document.getElementById('keywordInput')?.addEventListener('keydown', e => {
+    if (e.key === 'Enter') addKeyword();
+  });
+
+  init();
+</script>
+
+</body>
+</html>
