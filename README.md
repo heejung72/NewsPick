@@ -113,7 +113,3 @@ curl "http://localhost:8080/api/news?keyword=springboot"
    🔗 https://...
 ```
 
-## 주의사항
-
-- 카카오톡 액세스 토큰은 만료 기간이 있습니다. 만료 시 재발급 후 `application.yml`을 업데이트하세요.
-- `application.yml`에 API 키, 비밀번호 등 민감 정보가 포함되어 있으므로 `.gitignore`에 추가하거나 환경변수로 관리하는 것을 권장합니다.
